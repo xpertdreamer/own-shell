@@ -1,10 +1,17 @@
-use std::{io::stdin, process::Command};
+use std::{io::{Write, stdin, stdout}, process::Command};
 
 fn main() {
-    let mut input = String::new();
-    stdin().read_line(&mut input).unwrap();
+    loop
+    {
+        print!("$ ");
+        let _ = stdout().flush();
 
-    let command = input.trim();
+        let mut input = String::new();
+        stdin().read_line(&mut input).unwrap();
 
-    Command::new(command).spawn().unwrap();
+        let command = input.trim();
+
+        let mut child = Command::new(command).spawn().unwrap();
+        let _ = child.wait();
+    }
 }
