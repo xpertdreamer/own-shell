@@ -1,4 +1,4 @@
-use std::{io::{Write, stdin, stdout}, process::Command};
+use std::{env, io::{Write, stdin, stdout}, path::Path, process::Command};
 
 fn main() {
     loop
@@ -13,10 +13,25 @@ fn main() {
         let command = parts.next().unwrap();
         let args = parts;
 
-        let mut child = Command::new(command)
-            .args(args)
-            .spawn()
-            .unwrap();
-        let _ = child.wait();
+        match command {
+            "cd" => {
+                let new_dir = args.peekable().peek().map_or("/", |x| *x);
+                let root = Path::new(new_dir);
+                if let Err(e) = env::set_current_dir(root) {
+                    eprintln!("{}", e);
+                }
+            },
+            "exit" => return,
+            command => {
+                let child = Command::new(command)
+                    .args(args)
+                    .spawn();
+
+                match child {
+                    Ok(mut child) => { let _ = child.wait(); },
+                    Err(e) => eprintln!("{}", e),
+                };
+            }
+        }
     }
 }
